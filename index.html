@@ -338,6 +338,43 @@ a{color:inherit;text-decoration:none}
   .ink-mountains{height:30vh}
   .moon-decor{top:8vh;left:3vw;width:42vw}
 }
+
+/* ===== 2026-12-11 水墨の山（Nano Banana 3・背景が透明の WebP 3枚）＋ 毛筆の漢字 ===== */
+@property --reveal{syntax:'<percentage>';inherits:false;initial-value:112%}
+.ink-mountains .ridge,.ink-mountains .mistband{display:none}           /* 前の SVG の稜線は休ませる（鳥は残す） */
+.sumi-layers{position:fixed;left:0;right:0;bottom:0;height:60vh;z-index:-2;pointer-events:none}
+.sumi-layers img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;will-change:transform,opacity}
+.sumi-layers .near{object-position:right bottom}
+/* 文字のある左側は山を淡く（本文を読みやすく）、夜は文字にうすい影、一番上のボタンに下地 */
+.sumi-layers{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 40%,#000 74%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 40%,#000 74%)}
+body[data-theme="night"] #s-hero .lead,body[data-theme="night"] #s-hero .big{text-shadow:0 0 14px rgba(10,12,18,.95),0 0 4px rgba(10,12,18,.9)}
+#s-hero .btn--ghost{background:rgba(12,14,21,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+/* 漢字：切らずに全部見せる・墨1色・場面が変わると上から書かれるように現れる */
+:root{--ks:clamp(200px,42vh,420px);--kr:clamp(24px,5vw,90px);--kt:48%}
+#bgKanji{z-index:-3;right:var(--kr);top:var(--kt);width:var(--ks);height:var(--ks);transform:translateY(-50%);
+  font-size:0;letter-spacing:0;writing-mode:horizontal-tb;color:rgba(239,232,214,.42);background-color:currentColor;
+  transition:opacity .4s ease,color .9s ease;
+  -webkit-mask-image:var(--kimg),linear-gradient(180deg,#000 calc(var(--reveal) - 12%),transparent var(--reveal));
+  -webkit-mask-size:contain,100% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-composite:source-in;
+  mask-image:var(--kimg),linear-gradient(180deg,#000 calc(var(--reveal) - 12%),transparent var(--reveal));
+  mask-size:contain,100% 100%;mask-repeat:no-repeat;mask-position:center;mask-composite:intersect}
+#bgKanji.write{animation:kWrite 1.4s cubic-bezier(.5,.1,.3,1) both}
+@keyframes kWrite{from{--reveal:0%}to{--reveal:112%}}
+#rakkan{position:fixed;z-index:-1;pointer-events:none;right:calc(var(--kr) - 10px);top:calc(var(--kt) + var(--ks)*.44);
+  width:30px;padding:5px 0;display:flex;flex-direction:column;align-items:center;border-radius:3px;
+  background:#b33a26;color:#f8efe0;font-family:'Yuji Boku','Shippori Mincho',serif;font-size:14px;line-height:1.15;
+  box-shadow:inset 0 0 0 2px #b33a26,inset 0 0 0 3px rgba(248,239,224,.5);opacity:.88;transition:opacity .4s ease}
+@media(max-width:860px){
+  :root{--ks:52vw;--kr:4vw;--kt:64%}
+  .sumi-layers{height:36vh;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 60%);mask-image:linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 60%)}
+  .sumi-layers .near{object-position:82% bottom}
+  #rakkan{width:24px;font-size:11px;opacity:.7}
+}
+/* 最後の場面は文字が中央なので、字は左に（右の松と釣り合う） */
+body.k-left{--kl:clamp(28px,6vw,100px)}
+body.k-left #bgKanji{right:auto;left:var(--kl)}
+body.k-left #rakkan{right:auto;left:calc(var(--kl) + var(--ks) - 6px)}
+@media (prefers-reduced-motion:reduce){#bgKanji.write{animation:none}}
 </style>
 </head>
 <body data-theme="night">
@@ -371,6 +408,11 @@ a{color:inherit;text-decoration:none}
 </svg>
 
 <div id="bg"></div>
+<div class="sumi-layers" aria-hidden="true">
+  <img class="far"  src="img/sumi/layer-far-1493.webp"  srcset="img/sumi/layer-far-900.webp 900w, img/sumi/layer-far-1493.webp 1493w"  sizes="100vw" width="1493" height="640" alt="" decoding="async">
+  <img class="mid"  src="img/sumi/layer-mid-1493.webp"  srcset="img/sumi/layer-mid-900.webp 900w, img/sumi/layer-mid-1493.webp 1493w"  sizes="100vw" width="1493" height="640" alt="" decoding="async">
+  <img class="near" src="img/sumi/layer-near-1493.webp" srcset="img/sumi/layer-near-900.webp 900w, img/sumi/layer-near-1493.webp 1493w" sizes="100vw" width="1493" height="640" alt="" decoding="async">
+</div>
 <svg class="ink-mountains" aria-hidden="true" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <filter id="inkTexture" x="-20%" y="-20%" width="140%" height="140%">
@@ -444,7 +486,8 @@ a{color:inherit;text-decoration:none}
   <ellipse cx="285" cy="132" rx="80" ry="9" fill="#f2ebd9" opacity=".7" filter="url(#mCloud)"/>
 </svg>
 <div id="stars" aria-hidden="true"></div>
-<div id="bgKanji" aria-hidden="true">道</div>
+<div id="bgKanji" aria-hidden="true" style="--kimg:url(img/sumi/michi.webp)">道</div>
+<div id="rakkan" aria-hidden="true">正<br>邦</div>
 
 <nav class="nav">
   <a href="#s-hero" class="nav__logo">
@@ -656,6 +699,12 @@ const bg=document.getElementById('bg');
 const kanjiEl=document.getElementById('bgKanji');
 const railLinks={};document.querySelectorAll('#rail a').forEach(a=>railLinks[a.dataset.r]=a);
 let currentKanji='道';
+const KIMG={'道':'michi','今':'ima','山':'yama','智':'chi','個':'ko','塾':'juku','報':'hou','志':'kokorozashi','便':'bin','縁':'en'};
+const kUrl=k=>`img/sumi/${KIMG[k]||'michi'}.webp`;
+function setKanji(k){kanjiEl.textContent=k;kanjiEl.style.setProperty('--kimg',`url(${kUrl(k)})`);
+  kanjiEl.classList.remove('write');void kanjiEl.offsetWidth;kanjiEl.classList.add('write')}
+addEventListener('load',()=>setTimeout(()=>Object.keys(KIMG).forEach(k=>{const i=new Image();i.src=kUrl(k)}),1500));
+kanjiEl.classList.add('write');
 
 const sceneIO=new IntersectionObserver(es=>{
   es.forEach(e=>{
@@ -665,7 +714,7 @@ const sceneIO=new IntersectionObserver(es=>{
       if(nk&&nk!==currentKanji){
         currentKanji=nk;
         kanjiEl.style.opacity=0;
-        setTimeout(()=>{kanjiEl.textContent=nk;kanjiEl.style.opacity=1},400);
+        setTimeout(()=>{setKanji(nk);document.body.classList.toggle('k-left',e.target.id==='s-close');kanjiEl.style.opacity=1},400);
       }
       Object.values(railLinks).forEach(a=>a.classList.remove('on'));
       railLinks[e.target.id]?.classList.add('on');
@@ -729,7 +778,7 @@ function tone(){
   const m=mix(c,[247,242,228],.25);
   mistEls.forEach(el=>el.style.fill=toRGB(m));
   const k=stops(KC,p);
-  kanjiEl.style.color=`rgba(${k.slice(0,3).map(Math.round).join(',')},${k[3].toFixed(3)})`;
+  const km=innerWidth<=860?.55:1;kanjiEl.style.color=lum(c)<.3?`rgba(239,232,214,${(.42*km).toFixed(3)})`:`rgba(30,28,23,${(.56*km).toFixed(3)})`;
   sky(p);
   const L=lum(c);
   const th=L<.17?'night':(L<.4?'dusk':'light');
@@ -743,15 +792,29 @@ const resetIO=new IntersectionObserver(es=>{
 },{threshold:0});
 scenes.forEach(s=>resetIO.observe(s));
 
-/* ===== parallax on giant kanji + ink mountains ===== */
+/* ===== parallax: 水墨の山の重なり（遠景・中景・近景で速さを変える）===== */
+const [lFar,lMid,lNear]=['far','mid','near'].map(c=>document.querySelector('.sumi-layers .'+c));
+function sumiLayers(){
+  const y=scrollY,vh=innerHeight;
+  const hero=Math.max(0,Math.min(1,1-y/(vh*0.9)));
+  const end=Math.max(0,Math.min(1,(y-(document.documentElement.scrollHeight-vh*1.9))/(vh*0.9)));
+  lFar.style.transform=`translateY(${Math.min(y*0.05,vh*.25)}px)`;
+  lMid.style.transform=`translateY(${Math.min(y*0.16,vh*.5)}px)`;
+  lNear.style.transform=`translateY(${(1-end)*Math.min(y*0.42,vh*.9)}px)`;
+  const show=Math.max(hero,end);                 // 本文を読む場面では淡く、手前の岩と松は一番上と一番下だけ
+  lFar.style.opacity=(.35+.55*show).toFixed(3);
+  lMid.style.opacity=(.25+.75*show).toFixed(3);
+  lNear.style.opacity=show.toFixed(3);
+}
+sumiLayers();addEventListener('resize',sumiLayers);addEventListener('load',sumiLayers);
+/* ===== parallax on ink mountains (birds) ===== */
 const mountains=document.querySelector('.ink-mountains');
 let ticking=false;
 addEventListener('scroll',()=>{
   if(ticking)return;ticking=true;
   requestAnimationFrame(()=>{
-    const y=scrollY*0.03;
-    kanjiEl.style.transform=`translateY(calc(-50% + ${y}px))`;
     mountains.style.transform=`translateY(${scrollY*0.06}px)`;
+    sumiLayers();
     tone();
     ticking=false;
   });
