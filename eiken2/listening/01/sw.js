@@ -1,5 +1,5 @@
 // オフライン用：一度開いたファイルを保存して、電波がなくても使えるようにする
-const CACHE = "ellie-listening-f-20261206-011742";
+const CACHE = "ellie-listening-f-20261213-113846";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "ellie-face.jpg"]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

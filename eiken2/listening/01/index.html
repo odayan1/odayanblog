@@ -330,7 +330,7 @@ mark.pre{border-color:var(--acc); background:rgba(242,140,40,.22);}
         </div>
       </div>
       <div id="resume-card" class="resume hidden"></div>
-      <div class="speedrow"><span>聞く速さ</span><span class="segctl" data-k="rate"><button type="button" data-v="0.8">ゆっくり（標準）</button><button type="button" data-v="1">ふつう</button></span></div>
+      <div class="speedrow"><span>聞く速さ</span><span class="segctl" data-k="rate"><button type="button" data-v="0.8">テスト本番の速さ（標準）</button><button type="button" data-v="1">普通の会話の速さ</button></span></div>
       <div class="road">
         <button class="rstep" id="tut-start" data-step="tut" type="button"><span class="rn">1</span><span class="rt">🔰 使い方の案内<small>見ているだけで進む（約2分）。再生・問題の選び方・速さ・詳しい解説</small></span><span class="rk"></span></button>
         <button class="rstep" id="lesson-start" data-step="lesson" type="button"><span class="rn">2</span><span class="rt">👩‍🏫 エリー先生と解き方レッスン<small>選択肢を見るだけで、質問が予想できる！ オリジナル問題5問</small></span><span class="rk"></span></button>
@@ -507,7 +507,8 @@ const SKEY = "qup-eiken2-listening-" + SET_ID;
 const getJ = (k, d) => { try{ const v = store.getItem(SKEY + "-" + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
 const setJ = (k, v) => { try{ store.setItem(SKEY + "-" + k, JSON.stringify(v)); }catch(e){} };
 const delJ = k => { try{ store.removeItem(SKEY + "-" + k); }catch(e){} };
-// 聞く速さ：標準は 0.8倍（2026-11-25 まっさん「全体的に速いので、ゆっくりくらいがちょうどいい」）。本番モードも同じ。ふつう＝1.0倍
+// 聞く速さ（2026-12-13 まっさん決定）：0.8＝「テスト本番の速さ」（標準・本番モードも同じ）／1＝「普通の会話の速さ」（ネイティブ同士のふだんの速さ）。
+// 値（0.8・1）と保存の名前は前のまま（前の「ゆっくり／ふつう」を選んでいた人もそのまま動く）。
 let RATE = Number(getJ("rate", 0.8)) || 0.8;
 
 // ============ トースト ============
@@ -530,7 +531,8 @@ const Player = (() => {
     token++; seq++; unhook(); try{ a.pause(); }catch(e){} clearMarks();
     if(pendRej){ const r = pendRej; pendRej = null; const e = new Error("stopped"); e.stopped = true; r(e); }
   }
-  // ゆっくり（0.8倍）は、あらかじめ0.8倍に伸ばした音声（audio-slow/）を1.0倍で鳴らす。
+  // テスト本番の速さ（0.8）は、audio-slow/ の音声を1.0倍で鳴らす。2026-12-13 から audio-slow/ は「本番の速さで読ませた別の音声」（TTS）。
+  // それが無い回は、前の作り方（0.8倍に伸ばした音声）。
   // 理由（2026-12-01 まっさん「ゆっくりにしたら音の質が悪くなった」）：ブラウザの playbackRate は、
   // 声の高さを保つためにその場で音を切り貼りして伸ばすので、ザラついた・揺れた音になる。
   // 前もって作る方は ffmpeg の rubberband（声の高さと響きを保つ伸ばし方）で作るので、音質が落ちにくい。
@@ -879,7 +881,7 @@ function renderShadow(b){
     <div class="stephead">🗣 シャドーイングで練習</div>
     <p class="hint">▶ で1文聞いたら、すぐ同じリズムで声に出そう。「通しで練習」は1文ごとに声に出す間があきます。何回でも、好きな文からどうぞ。かくした英文はタップで見えます。</p>
     <div class="ctrls">
-      <div class="segctl" data-k="rate"><span>速さ</span><button type="button" data-v="0.8">ゆっくり</button><button type="button" data-v="1">ふつう</button></div>
+      <div class="segctl" data-k="rate"><span>速さ</span><button type="button" data-v="0.8">本番の速さ</button><button type="button" data-v="1">会話の速さ</button></div>
       <div class="segctl" data-k="rep"><span>くり返し</span><button type="button" data-v="1">1回</button><button type="button" data-v="3">3回</button></div>
       <label class="hidetxt"><input type="checkbox" class="mask"> 英文をかくす</label>
     </div>
@@ -1326,7 +1328,7 @@ const Tut = (() => {
     const st = [
       { msg: "Hi! エリーです。<br>このアプリの<b>使い方</b>を2分ほどで案内するよ。<br><b>見ているだけで進む</b>から、そのまま見ていてね（急ぐときは「次へ」）。", auto: true, label: "使い方の案内" },
       { target: () => roadTop, msg: "ここが<b>ホーム</b>。やることが<b>上から順番</b>に並んでいる（① 使い方 → ② 解き方レッスン → ③ 本番モード → …）。<br>オレンジの「次はここ」から進めよう。", auto: true, block: "start" },
-      { target: () => $("start-view").querySelector(".speedrow"), msg: "<b>聞く速さ</b>はここで変えられる。<br>「ゆっくり（標準）」は本番の0.8倍。慣れてきたら「ふつう」（本番と同じ速さ）にしよう。<br>問題の画面のシャドーイングでも変えられるよ。", auto: true },
+      { target: () => $("start-view").querySelector(".speedrow"), msg: "<b>聞く速さ</b>はここで変えられる。<br>「テスト本番の速さ」（標準）は英検の本番と同じ速さ。慣れてきたら「普通の会話の速さ」（ネイティブ同士のふだんの速さ。本番より速い）で耳をきたえよう。<br>問題の画面のシャドーイングでも変えられるよ。", auto: true },
       { target: () => $("start-view").querySelector(".rparts"), msg: "<b>問題を選ぶ</b>ときは、「1問ずつ練習」の<b>第1部</b>か<b>第2部</b>を押す。<br>番号が並ぶので、好きな問題から始められるよ。", auto: true },
       { target: q(".choices"), enter: demo, msg: "これが<b>問題の画面</b>（見本）。<br>まず、<b>4つの選択肢</b>に目を通しておこう。", auto: true, block: "start" },
       { target: q(".playbtn"), enter(){ demo(); playLook(true); }, msg: "<b>▶ 音声を再生</b>を押すと、英文が流れる。<br>流れている間は、ボタンが<b>オレンジ</b>になって「再生中」と出る（これは見本）。<br>英文は本番と同じで<b>1回だけ</b>。", auto: true },
